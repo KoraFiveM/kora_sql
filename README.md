@@ -12,3 +12,13 @@
 High-throughput MySQL driver for FiveM with write coalescing and oxmysql/mysql-async/ghmattimysql compatibility.
 
 Documentation lives in [`docs/`](docs/index.md) (start at `docs/index.md`).
+
+## Install
+
+1. Install with the [Kora installer](https://github.com/KoraFiveM/kora-installer) or the [txAdmin recipe](https://github.com/KoraFiveM/txAdminRecipe), or copy this folder into your `resources` directory.
+2. Make sure its dependencies start first: `kora_lib`.
+3. Add `ensure kora_sql` to your `server.cfg`.
+
+## Configuration
+
+Settings live in `config.lua`. Debug output is off by default.
