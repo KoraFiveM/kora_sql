@@ -1,10 +1,6 @@
 if not (Config and Config.compat and Config.compat.oxmysql) then return end
 
-local function provideExport(providedResource, exportName, func)
-    AddEventHandler(('__cfx_export_%s_%s'):format(providedResource, exportName), function(setCB)
-        setCB(func)
-    end)
-end
+local provideExport = Kora.compat.provideExport
 
 local warnedSync = {}
 
