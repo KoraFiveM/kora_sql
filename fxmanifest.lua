@@ -4,7 +4,7 @@ lua54 'yes'
 
 name 'kora_sql'
 author 'Jamie'
-version '0.2.2'
+version '1.0.0'
 description 'High-throughput MySQL driver for FiveM with write coalescing and oxmysql/mysql-async compatibility'
 
 dependency 'kora_lib'
@@ -12,7 +12,7 @@ dependency 'kora_lib'
 -- `provide` only satisfies ANOTHER resource's `dependency`/`dependencies`
 -- check. It does NOT make exports.oxmysql:query() resolve here -- that
 -- additionally requires registering the underlying __cfx_export_oxmysql_query
--- event, which server/compat/oxmysql.lua does via its provideExport() helper
+-- event, which server/compat/oxmysql.lua does via its Kora.compat.provideExport helper
 -- (same identity-hijack technique as kora_target/client/compat/ox-target.lua).
 -- 'oxmysql' is deliberately NOT provided: the oxmysql placeholder (KoraFiveM/compat) owns that
 -- name. Providing it too made `stop oxmysql` stop kora_sql, and after
