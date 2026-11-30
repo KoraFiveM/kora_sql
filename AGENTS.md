@@ -105,12 +105,12 @@ need a yarn builder or runtime `node_modules`. Keep `yarn.lock` committed and
 `node_modules/` ignored. Source tests still run against the unbundled modules.
 
 ## Testing
-`test/run.sh` runs the Lua smoke tests (plain lua5.4) then the JS suite
-(`node --test`). The **golden SQL assertions in `test/js/batch.test.js` are the
+`.workspace/test/run.sh` runs the Lua smoke tests (plain lua5.4) then the JS suite
+(`node --test`). The **golden SQL assertions in `.workspace/test/js/batch.test.js` are the
 highest-value test in the project** — the batch builder is where a silent
 data-corruption bug would live, so its exact wire text is pinned byte-for-byte.
-`test/js/queue.test.js` pins the coalescing contract against a fake pool (no DB).
-`test/integration/` runs only when `KORA_SQL_TEST_DSN` is set. NOTE: the resource
+`.workspace/test/js/queue.test.js` pins the coalescing contract against a fake pool (no DB).
+`.workspace/test/integration/` runs only when `KORA_SQL_TEST_DSN` is set. NOTE: the resource
 path contains `[test]`, which Node's `--test` treats as a glob character class —
 `run.sh` cd's into the test dir and uses relative, bracket-free paths.
 
@@ -136,7 +136,7 @@ Docs rules: plain Markdown with `title`/`sidebar_position` front matter (no `id`
 
 ## Shared contribution standards
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before editing. Humans and agents follow
+Read [CONTRIBUTING.md](.github/CONTRIBUTING.md) before editing. Humans and agents follow
 the same Kora standards and self-contained local Lua checks. Preserve the domain
 constraints above and in module guides; record policy conflicts explicitly.
 
