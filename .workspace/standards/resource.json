@@ -1,0 +1,54 @@
+{
+  "resource": "kora_sql",
+  "standardsRevision": "2026-11-12.2",
+  "realms": {
+    "client": [],
+    "server": [
+      "config.lua",
+      "init.lua",
+      "kora_versioncheck.lua",
+      "lib/MySQL.lua",
+      "server/commands.lua",
+      "server/compat/ghmattimysql.lua",
+      "server/compat/mysql-async.lua",
+      "server/compat/oxmysql.lua",
+      "server/ready.lua"
+    ],
+    "shared": [],
+    "manifest": [
+      "fxmanifest.lua"
+    ],
+    "test": [
+      ".workspace/test/harness.lua",
+      ".workspace/test/mocks.lua",
+      ".workspace/test/smoke/init.lua",
+      ".workspace/test/smoke/mysql_async.lua",
+      ".workspace/test/smoke/mysql_lib.lua",
+      ".workspace/test/smoke/oxmysql.lua",
+      ".workspace/test/smoke/oxmysql_multistatement.lua"
+    ]
+  },
+  "exclude": [
+    ".git/*",
+    ".github/*",
+    ".workspace/standards/*",
+    "node_modules/*",
+    "**/node_modules/*",
+    "vendor/*",
+    "**/vendor/*",
+    "web/*",
+    "ui/*",
+    "html/*",
+    "dist/*",
+    "artifacts/*",
+    "runtime/*",
+    "txData/*",
+    "storage/*",
+    "stream/*",
+    "docs/*",
+    "__pycache__/*",
+    "modules/lookup/data/*"
+  ],
+  "project": "Kora Framework",
+  "copyright": "Copyright © 2026 Kora Framework"
+}

@@ -144,4 +144,4 @@ See [Compatibility](./api/compatibility.md) for what each stub declares.
 
 ## Tests
 
-`test/run.sh` runs the Lua smoke tests (plain `lua5.4`) and then the Node suite (`node --test`). Integration tests under `test/integration/` run only when `KORA_SQL_TEST_DSN` is set.
+`.workspace/test/run.sh` runs the Lua smoke tests (plain `lua5.4`) and then the Node suite (`node --test`). Integration tests under `.workspace/test/integration/` run only when `KORA_SQL_TEST_DSN` is set.
