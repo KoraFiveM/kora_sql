@@ -69,6 +69,12 @@ function M.install()
     end
     _G.Kora = _G.Kora or {}
     _G.Kora.logging = logging
+    -- Mirrors kora_lib's Kora.compat.provideExport (the real one comes from @kora_lib/init.lua).
+    _G.Kora.compat = _G.Kora.compat or {
+        provideExport = function(resource, exportName, func)
+            AddEventHandler(('__cfx_export_%s_%s'):format(resource, exportName), function(setCB) setCB(func) end)
+        end,
+    }
 
     return {
         providedExports = providedExports,
