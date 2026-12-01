@@ -385,5 +385,5 @@ statement that names either table outside string literals and comments counts,
 including `INSERT`/`REPLACE` without `INTO`, `TRUNCATE` without `TABLE` and
 comma joins; a column or alias with one of those names is refused too. Standalone
 stock housing is unchanged when the native provider has never been selected.
-Transaction/batch SQL is not rewritten. See kora_housing/docs/LEGACY_SQL.md for the
+Transaction/batch SQL is not rewritten. See kora_housing/.workspace/docs/LEGACY_SQL.md for the
 exact read forms, physical mapping limits, and original-caller restriction.
