@@ -104,7 +104,7 @@ server_scripts {
 
 ## Start order and startup behavior
 
-- Kora SQL registers all of its exports immediately when it loads, then opens the pools asynchronously. Every data export waits behind one shared readiness promise, so a resource that queries while it is still loading does not fail: its query simply runs once the pool is up.
+- Kora SQL registers all of its exports immediately when it loads, then opens the pools asynchronously. Every data export waits behind one shared readiness promise, so a resource that queries while it is still loading does not fail: its query runs once the pool is up.
 - If MySQL is still starting, transient network errors (`ECONNREFUSED`, `ECONNRESET`, `ETIMEDOUT`, `EHOSTUNREACH`, `ENETUNREACH`, `EPIPE`, `PROTOCOL_CONNECTION_LOST`) are retried every `kora_sql_connect_retry_interval` ms (default 2000, minimum 250). Queries keep waiting and resume without any restart.
 - Non-network failures are not retried: a wrong password, a missing database, a bad connection string or an oversized statement cache fail immediately. The console shows `FAILED TO START: <message>`, `isReady()` stays `false`, and every waiting data call returns that error.
 - Once connected, Kora SQL creates its own tables `kora_sql_schema_owners` and `kora_sql_deadletter` (see [Database](./database.md) and [Write queue](./api/write-queue.md)) before it reports ready.

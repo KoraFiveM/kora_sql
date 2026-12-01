@@ -34,7 +34,7 @@ end)
 ```
 
 - Every yielding function returns `value, errorString`. On success the second value is `nil`. On failure the first value is `nil` and the second is the message. The call itself does not throw.
-- `single`, `scalar` and `query` also return `nil` (with no error) or an empty table when there is simply no data. Check `err` first, then check for the empty result.
+- `single`, `scalar` and `query` also return `nil` (with no error) or an empty table when there is no data. Check `err` first, then check for the empty result.
 - Replace `players` and `citizenid` with your own table and columns. Kora SQL does not know your schema.
 
 ## Which function returns what

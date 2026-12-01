@@ -62,7 +62,7 @@ In a queued row `nil` values and `Kora.sql.NULL` are written as `NULL`. Column n
 
 ## writeMode update
 
-With `writeMode = 'update'` a row that does not exist is silently not created: the UPDATE simply matches nothing, and the queue does not report it. Use `upsert` when the row might be missing and every required column is supplied.
+With `writeMode = 'update'` a row that does not exist is silently not created: the UPDATE matches nothing, and the queue does not report it. Use `upsert` when the row might be missing and every required column is supplied.
 
 ## Functions
 
