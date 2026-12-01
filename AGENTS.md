@@ -114,25 +114,27 @@ data-corruption bug would live, so its exact wire text is pinned byte-for-byte.
 path contains `[test]`, which Node's `--test` treats as a glob character class —
 `run.sh` cd's into the test dir and uses relative, bracket-free paths.
 
-When you change the export surface, update the matching page in `docs/` and add/adjust the matching
+When you change the export surface, update the matching page in `.workspace/docs/` and add/adjust the matching
 smoke test in the same change.
 
 ## Documentation
 
-User-facing documentation lives in `docs/` (Markdown, published via the Kora Docusaurus site, kora_docs_next). Read `docs/index.md` first; it is the hub with a documentation map linking every page. Layout, so changes update the right page:
+User-facing documentation lives in `.workspace/docs/` (Markdown, published via the Kora Docusaurus site, kora_docs_next). Read `.workspace/docs/index.md` first; it is the hub with a documentation map linking every page. Layout, so changes update the right page:
 
-- `docs/index.md` - overview, features, quick start and the documentation map (add every new page here).
-- `docs/installation.md` - database setup, `server.cfg`, connection strings, start order, compat stubs, migrating from oxmysql.
-- `docs/how-to-use.md` - first query, result shapes, binding, error handling, worked example.
-- `docs/commands.md` - the `/kora_sql` console command.
-- `docs/api/` - one page per module: `queries.md`, `transactions.md`, `write-queue.md`, `schema.md`, `driver-exports.md` (the server exports), `configuration.md` (convars and `config.lua`), `events.md`, `compatibility.md` (oxmysql/mysql-async/ghmattimysql), `security.md`, plus `index.md`.
-- Topic pages: `docs/database.md` (tables kora_sql creates) and `docs/troubleshooting.md`.
+- `.workspace/docs/index.md` - overview, features, quick start and the documentation map (add every new page here).
+- `.workspace/docs/installation.md` - database setup, `server.cfg`, connection strings, start order, compat stubs, migrating from oxmysql.
+- `.workspace/docs/how-to-use.md` - first query, result shapes, binding, error handling, worked example.
+- `.workspace/docs/commands.md` - the `/kora_sql` console command.
+- `.workspace/docs/api/` - one page per module: `queries.md`, `transactions.md`, `write-queue.md`, `schema.md`, `driver-exports.md` (the server exports), `configuration.md` (convars and `config.lua`), `events.md`, `compatibility.md` (oxmysql/mysql-async/ghmattimysql), `security.md`, plus `index.md`.
+- Topic pages: `.workspace/docs/database.md` (tables kora_sql creates) and `.workspace/docs/troubleshooting.md`.
 
-The content of the pages was restored from the legacy docs site (KoraFiveM/kora_docs, `src/data/kora_sql.js`) and merged with the pages derived from the code. The old root `docs.md` is superseded by `docs/`. Feature and behaviour changes must update the matching docs in the same change.
+The content of the pages was restored from the legacy docs site (KoraFiveM/kora_docs, `src/data/kora_sql.js`) and merged with the pages derived from the code. The old root `docs.md` is superseded by `.workspace/docs/`. Feature and behaviour changes must update the matching docs in the same change.
 
-When you add, change, or remove a feature, config option, convar, command, export, event, item, permission, or database table/column, update the matching page in `docs/` in the same change. Keep docs accurate to the code; do not document behaviour that does not exist.
+When you add, change, or remove a feature, config option, convar, command, export, event, item, permission, or database table/column, update the matching page in `.workspace/docs/` in the same change. Keep docs accurate to the code; do not document behaviour that does not exist.
 
-Docs rules: plain Markdown with `title`/`sidebar_position` front matter (no `id`/`slug`), relative links only between docs pages, assets inside `docs/`, fenced code blocks with a language, and no raw `<`, `>`, `{`, `}` outside code (pages are parsed as MDX). The release version comes from `fxmanifest.lua`'s `version` field.
+Docs live in `.workspace/docs/`. Release notes: `.workspace/CHANGELOG.md` and `.workspace/patchnotes.md`. The version check is `server/kora_versioncheck.lua`; FFT hooks, where present, are `client/fft_hooks.lua` and `server/fft_hooks_server.lua`.
+
+Docs rules: plain Markdown with `title`/`sidebar_position` front matter (no `id`/`slug`), relative links only between docs pages, assets inside `.workspace/docs/`, fenced code blocks with a language, and no raw `<`, `>`, `{`, `}` outside code (pages are parsed as MDX). The release version comes from `fxmanifest.lua`'s `version` field.
 
 ## Shared contribution standards
 
