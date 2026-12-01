@@ -11,7 +11,7 @@
 
 High-throughput MySQL driver for FiveM with write coalescing and oxmysql/mysql-async/ghmattimysql compatibility.
 
-Documentation lives in [`docs/`](docs/index.md) (start at `docs/index.md`).
+Documentation lives in [`.workspace/docs/`](.workspace/docs/index.md) (start at `.workspace/docs/index.md`).
 
 ## Install
 
