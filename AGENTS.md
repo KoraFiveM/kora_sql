@@ -65,18 +65,18 @@ hands to `stats.js`. Without this, every slow query is attributed to `kora_sql`.
 `params` is always normalised to a table before crossing so the wrapper's
 trailing-argument peeling has a stable argument count.
 
-kora_sql does NOT `provide 'oxmysql'` or `provide 'mysql-async'`. Providing them made
-`stop oxmysql` stop kora_sql, and after `restart kora_sql` the name resolved to
-kora_sql (version 1.0.0), breaking ox_inventory's version check. There are no
-placeholder resources for those names (the old `[compat]/oxmysql` and
-`[compat]/mysql-async` are retired). kora_lib's boot patcher rewrites consumers'
-`dependency 'oxmysql'`/`'mysql-async'` to `kora_sql` and their
-`@oxmysql/lib/MySQL.lua`/`@mysql-async/lib/MySQL.lua` includes to
-`@kora_sql/lib/MySQL.lua`; kora_lib's hosted `lib.checkDependency('oxmysql', ...)`
-passes while kora_sql is started. `exports.oxmysql:*` and `exports['mysql-async']:*`
-are served by the manual `__cfx_export_*` handlers. `provide 'ghmattimysql'` is kept.
-Never run real oxmysql or mysql-async with kora_sql. Keep `lib/MySQL.lua` at that path:
-the patcher points at it.
+kora_sql has `provide 'oxmysql'` and `provide 'mysql-async'` (and `'ghmattimysql'`).
+FXServer resolves `@name/file` includes and `dependency` lines through `provide`, so a
+consumer's unmodified `dependency 'oxmysql'` and `@oxmysql/lib/MySQL.lua` /
+`@mysql-async/lib/MySQL.lua` include load this resource's `lib/MySQL.lua`. Keep it at that
+path. No manifest is rewritten (kora_lib's former boot patcher and its `grants.cfg` are gone)
+and there are no placeholder resources (the old `[compat]/oxmysql` and `[compat]/mysql-async`
+are retired). The provided names report kora_sql's state and version: `stop oxmysql` stops
+kora_sql, and `GetResourceMetadata('oxmysql', 'version', 0)` is kora_sql's own. kora_lib's
+hosted `lib.checkDependency('oxmysql', ...)` passes while kora_sql is started, which keeps
+ox_inventory's `2.7.3` gate working. `exports.oxmysql:*` and `exports['mysql-async']:*` are
+served by the manual `__cfx_export_*` handlers. Never run real oxmysql or mysql-async with
+kora_sql: a running resource with the real name takes precedence over the provide.
 
 ## oxmysql typeCast
 The oxmysql path (Lua bridge, `_async` exports, `lib/MySQL.lua`) calls the JS `ox*` export

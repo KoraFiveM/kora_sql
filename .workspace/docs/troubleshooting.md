@@ -18,7 +18,7 @@ Every connection in a pool is busy. Look at `/kora_sql slow`, raise the pool siz
 
 ## A resource asks for oxmysql or mysql-async and will not start
 
-kora_lib's boot patcher rewrites `dependency 'oxmysql'`/`'mysql-async'` and the `@oxmysql/lib/MySQL.lua`/`@mysql-async/lib/MySQL.lua` includes to kora_sql. Check that kora_lib starts before the resource and look for `[kora_lib:ox_patcher]` lines in the console. If it logs `needs a write grant`, restart the server once. If it logs `is granted in grants.cfg but the write was still refused`, add the `exec` line it prints to `server.cfg`. If ox_inventory reports `requires version '2.7.3' of 'oxmysql'`, kora_sql was not started before it. Remove any real oxmysql or mysql-async. See [Installation](./installation.md).
+`dependency 'oxmysql'`/`'mysql-async'` and the `@oxmysql/lib/MySQL.lua`/`@mysql-async/lib/MySQL.lua` includes resolve to kora_sql through its `provide` lines. Check that kora_sql is installed and starts before the resource, and that no real oxmysql or mysql-async resource exists: a real one takes precedence. A different path such as `@oxmysql/dist/build.js` has no copy in kora_sql and is reported missing; edit that manifest. If ox_inventory reports `requires version '2.7.3' of 'oxmysql'`, kora_sql or kora_lib was not started before it. See [Installation](./installation.md).
 
 ## Multi-statement query refused
 

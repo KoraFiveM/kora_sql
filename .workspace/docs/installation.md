@@ -114,8 +114,9 @@ server_scripts {
 
 An existing server.cfg keeps working because the convar name `mysql_connection_string` is the same. Remove the old driver, `ensure kora_sql`, and existing resources continue to call their usual exports.
 
-- `exports.oxmysql:*`, `exports['mysql-async']:*` and `exports.ghmattimysql:*` are served by Kora SQL itself. The manifest does `provide 'ghmattimysql'`.
-- Resources that declare `dependency 'oxmysql'` or `dependency 'mysql-async'`, or include `@oxmysql/lib/MySQL.lua` or `@mysql-async/lib/MySQL.lua`, are rewritten to use `kora_sql` and `@kora_sql/lib/MySQL.lua` by kora_lib's boot patcher when the server starts. kora_lib grants itself the write access through its generated `grants.cfg` (`exec resources/[kora]/kora_lib/grants.cfg` in `server.cfg`); a resource it cannot write yet is patched after the next restart.
+- `exports.oxmysql:*`, `exports['mysql-async']:*` and `exports.ghmattimysql:*` are served by Kora SQL itself. The manifest does `provide 'oxmysql'`, `provide 'mysql-async'` and `provide 'ghmattimysql'`.
+- Resources that declare `dependency 'oxmysql'` or `dependency 'mysql-async'`, or include `@oxmysql/lib/MySQL.lua` or `@mysql-async/lib/MySQL.lua`, work unmodified: FXServer resolves them through `provide` and loads Kora SQL's `lib/MySQL.lua`. No manifest is rewritten. Older installs had an `exec resources/[kora]/kora_lib/grants.cfg` line in `server.cfg` for kora_lib's former manifest patcher; remove it.
+- The names `oxmysql` and `mysql-async` report Kora SQL's state and version, and `stop oxmysql` stops Kora SQL.
 - `lib.checkDependency('oxmysql', '2.7.3')` (stock ox_inventory) passes while Kora SQL is started, through kora_lib's hosted ox_lib.
 - There is no `oxmysql` or `mysql-async` placeholder resource to install. Remove `resources/[compat]/oxmysql` and `resources/[compat]/mysql-async` if an older install added them.
 - Never run the real oxmysql or mysql-async next to Kora SQL: they would compete for the same `__cfx_export_*` handlers.

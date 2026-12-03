@@ -17,7 +17,7 @@ Each compatibility file registers handlers for `__cfx_export_<resource>_<name>`,
 ## Move a legacy resource onto Kora SQL
 
 1. **Stop the old driver** — Remove `oxmysql`, `mysql-async` and `ghmattimysql` from `server.cfg`. Do not run them with kora_sql.
-2. **Let kora_lib rewrite the manifests** — `dependency 'oxmysql'`/`'mysql-async'` and the `@oxmysql/lib/MySQL.lua`/`@mysql-async/lib/MySQL.lua` includes are rewritten to kora_sql at boot. kora_lib grants itself the write access through its generated `grants.cfg`; a resource it cannot write yet is patched after the next restart.
+2. **Keep the manifests as they are** — `dependency 'oxmysql'`/`'mysql-async'` and the `@oxmysql/lib/MySQL.lua`/`@mysql-async/lib/MySQL.lua` includes resolve to kora_sql through its `provide` lines. Nothing is rewritten.
 3. **Test the typed results** — Booleans, dates and JSON arrive in oxmysql’s format on this path. Compare a few queries before and after.
 4. **Migrate hot paths** — Replace `*Sync` calls and heavy save loops with `Kora.sql.*` and the write queue over time.
 
@@ -178,11 +178,12 @@ The `.await` form raises the database error instead of returning it, so wrap it 
 
 ## Resource names
 
-`fxmanifest.lua` does `provide 'ghmattimysql'` only. It deliberately does not provide `oxmysql` or `mysql-async`, and no placeholder resource owns those names. Instead, kora_lib's boot patcher rewrites other resources' manifests:
+`fxmanifest.lua` does `provide 'oxmysql'`, `provide 'mysql-async'` and `provide 'ghmattimysql'`, and no placeholder resource owns those names. FXServer resolves `dependency` lines and `@name/file` includes through `provide`, so other resources' manifests are used as they are:
 
-- `dependency 'oxmysql'` and `dependency 'mysql-async'` become `dependency 'kora_sql'`.
-- `@oxmysql/lib/MySQL.lua` and `@mysql-async/lib/MySQL.lua` become `@kora_sql/lib/MySQL.lua`. Other paths under those names are left alone and logged.
-- kora_lib's hosted `lib.checkDependency('oxmysql', ...)` passes while kora_sql is started (`ox:dependencyAlias 0` turns that off).
+- `dependency 'oxmysql'` and `dependency 'mysql-async'` are satisfied by kora_sql.
+- `@oxmysql/lib/MySQL.lua` and `@mysql-async/lib/MySQL.lua` load kora_sql's `lib/MySQL.lua` (same path). Other paths under those names have no copy here and are reported missing.
+- The names report kora_sql's state and version, and `stop oxmysql` stops kora_sql. kora_lib's hosted `lib.checkDependency('oxmysql', ...)` passes while kora_sql is started (`ox:dependencyAlias 0` turns that off).
+- A real resource named `oxmysql` or `mysql-async` takes precedence over the provide.
 
 Older installs had `resources/[compat]/oxmysql` and `resources/[compat]/mysql-async` placeholders. They are no longer needed; remove them. Never run the real oxmysql or mysql-async alongside kora_sql.
 
