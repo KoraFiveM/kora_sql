@@ -17,7 +17,7 @@ Each compatibility file registers handlers for `__cfx_export_<resource>_<name>`,
 ## Move a legacy resource onto Kora SQL
 
 1. **Stop the old driver** — Remove `oxmysql`, `mysql-async` and `ghmattimysql` from `server.cfg`. Do not run them with kora_sql.
-2. **Let kora_lib rewrite the manifests** — `dependency 'oxmysql'`/`'mysql-async'` and the `@oxmysql/lib/MySQL.lua`/`@mysql-async/lib/MySQL.lua` includes are rewritten to kora_sql at boot. Add the `add_filesystem_permission kora_lib write <resource>` line kora_lib logs for each resource it cannot write.
+2. **Let kora_lib rewrite the manifests** — `dependency 'oxmysql'`/`'mysql-async'` and the `@oxmysql/lib/MySQL.lua`/`@mysql-async/lib/MySQL.lua` includes are rewritten to kora_sql at boot. kora_lib grants itself the write access through its generated `grants.cfg`; a resource it cannot write yet is patched after the next restart.
 3. **Test the typed results** — Booleans, dates and JSON arrive in oxmysql’s format on this path. Compare a few queries before and after.
 4. **Migrate hot paths** — Replace `*Sync` calls and heavy save loops with `Kora.sql.*` and the write queue over time.
 
