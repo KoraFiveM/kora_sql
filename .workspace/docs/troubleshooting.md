@@ -18,7 +18,7 @@ Every connection in a pool is busy. Look at `/kora_sql slow`, raise the pool siz
 
 ## A resource asks for oxmysql or mysql-async and will not start
 
-It needs the stub resource. Use the `oxmysql` or `mysql-async` placeholder from KoraFiveM/compat as described in [Installation](./installation.md). Remove any real oxmysql.
+kora_lib's boot patcher rewrites `dependency 'oxmysql'`/`'mysql-async'` and the `@oxmysql/lib/MySQL.lua`/`@mysql-async/lib/MySQL.lua` includes to kora_sql. Check that kora_lib starts before the resource and look for `[kora_lib:ox_patcher]` lines in the console. If it logs `failed to patch`, add the `add_filesystem_permission kora_lib write <resource>` line it prints to `server.cfg`. If ox_inventory reports `requires version '2.7.3' of 'oxmysql'`, kora_sql was not started before it. Remove any real oxmysql or mysql-async. See [Installation](./installation.md).
 
 ## Multi-statement query refused
 

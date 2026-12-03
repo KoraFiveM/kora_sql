@@ -14,7 +14,7 @@ What sets it apart:
 
 ## Documentation map
 
-- [Installation](./installation.md) - database setup, `server.cfg`, connection strings, start order, migrating from oxmysql and the compat stubs.
+- [Installation](./installation.md) - database setup, `server.cfg`, connection strings, start order and migrating from oxmysql.
 - [How to use](./how-to-use.md) - first query, result shapes, binding, error handling and a full worked example.
 - [Commands](./commands.md) - the `/kora_sql` console command (ping, stats, slow, queue, flush, bench).
 - [API reference](./api/index.md) - all modules:
