@@ -294,9 +294,10 @@ original calling resource, not to kora_sql.
 
 ## mysql-async compat
 
-kora_sql does not `provide 'mysql-async'`, and there is no placeholder resource.
-kora_lib's boot patcher rewrites `dependency 'mysql-async'` to kora_sql and
-`@mysql-async/lib/MySQL.lua` to `@kora_sql/lib/MySQL.lua` (same for oxmysql).
+kora_sql has `provide 'mysql-async'` (and `'oxmysql'`), and there is no placeholder
+resource. FXServer resolves `dependency 'mysql-async'` and `@mysql-async/lib/MySQL.lua`
+through `provide`, so they reach kora_sql and its `lib/MySQL.lua` unmodified (same for
+oxmysql).
 `exports['mysql-async']:mysql_fetch_all / mysql_fetch_scalar /
 mysql_execute / mysql_insert / mysql_transaction / mysql_store / is_ready` are served by kora_sql.
 

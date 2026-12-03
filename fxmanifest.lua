@@ -9,17 +9,22 @@ description 'High-throughput MySQL driver for FiveM with write coalescing and ox
 
 dependency 'kora_lib'
 
--- `provide` only satisfies ANOTHER resource's `dependency`/`dependencies`
--- check. It does NOT make exports.oxmysql:query() resolve here -- that
--- additionally requires registering the underlying __cfx_export_oxmysql_query
--- event, which server/compat/oxmysql.lua does via its Kora.compat.provideExport helper
--- (same identity-hijack technique as kora_target/client/compat/ox-target.lua).
--- 'oxmysql' and 'mysql-async' are deliberately NOT provided. Providing them made
--- `stop oxmysql` stop kora_sql, and after `restart kora_sql` the name resolved to
--- kora_sql (version 1.0.0). No placeholder resource owns those names any more:
--- kora_lib's boot patcher rewrites `dependency 'oxmysql'`/`'mysql-async'` to kora_sql
--- and `@oxmysql/lib/MySQL.lua`/`@mysql-async/lib/MySQL.lua` to '@kora_sql/lib/MySQL.lua',
--- and kora_lib's hosted lib.checkDependency treats 'oxmysql' as kora_sql.
+-- `provide` satisfies another resource's `dependency`/`dependencies` check AND
+-- its `@name/file` includes: FXServer reads the same path from the provider, so
+-- an unmodified `server_script '@oxmysql/lib/MySQL.lua'` (or '@mysql-async/...')
+-- loads this resource's lib/MySQL.lua. Keep lib/MySQL.lua at that path. No
+-- manifest is rewritten. `provide` does NOT make exports.oxmysql:query() resolve
+-- here -- that additionally requires registering the underlying
+-- __cfx_export_oxmysql_query event, which server/compat/oxmysql.lua does via its
+-- Kora.compat.provideExport helper (same identity-hijack technique as
+-- kora_target/client/compat/ox-target.lua).
+-- The names also report this resource's state and version: `stop oxmysql` stops
+-- kora_sql, and GetResourceMetadata('oxmysql', 'version') is kora_sql's. kora_lib's
+-- hosted lib.checkDependency('oxmysql', ...) passes while kora_sql is started, so
+-- ox_inventory's version gate holds. Never run the real oxmysql or mysql-async:
+-- a running resource with the real name takes precedence over this provide.
+provide 'oxmysql'
+provide 'mysql-async'
 provide 'ghmattimysql'
 
 -- No `files`, no shared/client scripts: kora_sql is server-only and ships

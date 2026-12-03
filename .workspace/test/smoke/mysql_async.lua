@@ -7,16 +7,17 @@ local function readFile(path)
     local s = f:read('a'); f:close(); return s
 end
 
-h.test('kora_sql manifest no longer provides mysql-async', function()
+h.test('kora_sql manifest provides mysql-async, oxmysql and ghmattimysql', function()
     local m = readFile('fxmanifest.lua')
-    h.assertTrue(not m:match("\nprovide%s+['\"]mysql%-async['\"]"), 'provide removed')
+    h.assertTrue(m:match("\nprovide 'mysql%-async'\n"), 'provide mysql-async')
+    h.assertTrue(m:match("\nprovide 'oxmysql'\n"), 'provide oxmysql')
     h.assertTrue(m:match("\nprovide 'ghmattimysql'"), 'ghmattimysql still provided')
     h.assertTrue(m:match("'server/compat/mysql%-async.lua'"), 'export shim still loaded')
 end)
 
-h.test('kora_sql manifest does not provide oxmysql (kora_lib rewrites consumers instead)', function()
-    local m = readFile('fxmanifest.lua')
-    h.assertTrue(not m:match("\nprovide%s+['\"]oxmysql['\"]"), 'must not provide oxmysql')
+h.test('lib/MySQL.lua is at the path @oxmysql/ and @mysql-async/ includes resolve to', function()
+    -- FXServer reads '@oxmysql/lib/MySQL.lua' from the provider at the same relative path.
+    h.assertTrue(readFile('lib/MySQL.lua'):find('MySQL', 1, true) ~= nil, 'lib/MySQL.lua present')
 end)
 
 _G.Config = { compat = { mysqlAsync = true } }
