@@ -65,19 +65,18 @@ hands to `stats.js`. Without this, every slow query is attributed to `kora_sql`.
 `params` is always normalised to a table before crossing so the wrapper's
 trailing-argument peeling has a stable argument count.
 
-kora_sql does NOT `provide 'oxmysql'`. Sharing the name with the placeholder made
+kora_sql does NOT `provide 'oxmysql'` or `provide 'mysql-async'`. Providing them made
 `stop oxmysql` stop kora_sql, and after `restart kora_sql` the name resolved to
-kora_sql (version 1.0.0), breaking ox_inventory's version check. The placeholder
-the `oxmysql` placeholder in KoraFiveM/compat alone owns the name. Resources that declare `dependency 'oxmysql'`,
-include `@oxmysql/lib/MySQL.lua` or check `lib.checkDependency('oxmysql', '2.7.3')`
-(stock ox_inventory) REQUIRE it, deployed as `[compat]/oxmysql` (version 2.7.3,
-ensured after kora_sql; real oxmysql must not run). `exports.oxmysql:*` works
-without the placeholder (the manual `__cfx_export_oxmysql_*` handlers). `provide
-'ghmattimysql'` is kept. kora_sql does NOT `provide 'mysql-async'` either:
-the `mysql-async` placeholder in KoraFiveM/compat owns that name the same way. It is deployed as
-`resources/[compat]/mysql-async` by the txAdmin recipe; `ensure` it after kora_sql, for
-consumers with `dependency 'mysql-async'` or an `@mysql-async/lib/MySQL.lua` include;
-never run real mysql-async with it. Export identity always requires the manual handlers above.
+kora_sql (version 1.0.0), breaking ox_inventory's version check. There are no
+placeholder resources for those names (the old `[compat]/oxmysql` and
+`[compat]/mysql-async` are retired). kora_lib's boot patcher rewrites consumers'
+`dependency 'oxmysql'`/`'mysql-async'` to `kora_sql` and their
+`@oxmysql/lib/MySQL.lua`/`@mysql-async/lib/MySQL.lua` includes to
+`@kora_sql/lib/MySQL.lua`; kora_lib's hosted `lib.checkDependency('oxmysql', ...)`
+passes while kora_sql is started. `exports.oxmysql:*` and `exports['mysql-async']:*`
+are served by the manual `__cfx_export_*` handlers. `provide 'ghmattimysql'` is kept.
+Never run real oxmysql or mysql-async with kora_sql. Keep `lib/MySQL.lua` at that path:
+the patcher points at it.
 
 ## oxmysql typeCast
 The oxmysql path (Lua bridge, `_async` exports, `lib/MySQL.lua`) calls the JS `ox*` export

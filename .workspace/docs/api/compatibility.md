@@ -17,7 +17,7 @@ Each compatibility file registers handlers for `__cfx_export_<resource>_<name>`,
 ## Move a legacy resource onto Kora SQL
 
 1. **Stop the old driver** — Remove `oxmysql`, `mysql-async` and `ghmattimysql` from `server.cfg`. Do not run them with kora_sql.
-2. **Add the placeholder if needed** — If a resource declares a dependency on the old name, deploy the stub from KoraFiveM/compat (`oxmysql` or `mysql-async`) after `kora_sql`.
+2. **Let kora_lib rewrite the manifests** — `dependency 'oxmysql'`/`'mysql-async'` and the `@oxmysql/lib/MySQL.lua`/`@mysql-async/lib/MySQL.lua` includes are rewritten to kora_sql at boot. kora_lib grants itself the write access through its generated `grants.cfg`; a resource it cannot write yet is patched after the next restart.
 3. **Test the typed results** — Booleans, dates and JSON arrive in oxmysql’s format on this path. Compare a few queries before and after.
 4. **Migrate hot paths** — Replace `*Sync` calls and heavy save loops with `Kora.sql.*` and the write queue over time.
 
@@ -37,7 +37,7 @@ Applied only on the compatibility path (`exports.oxmysql`, `_async` exports and 
 
 ## Names that are deliberately not provided
 
-The manifest provides `ghmattimysql`. It does not provide `oxmysql` or `mysql-async`: the placeholder stubs own those names so that stopping them cannot stop the driver, and so a version check such as ox_inventory’s sees `2.7.3` instead of `1.0.0`.
+The manifest provides `ghmattimysql`. It does not provide `oxmysql` or `mysql-async`, so `stop oxmysql` cannot stop the driver and a version check never reads kora_sql’s own `1.0.0`. ox_inventory’s `lib.checkDependency('oxmysql', '2.7.3')` passes through kora_lib’s alias while kora_sql is started.
 
 ## Multi-statement refusal
 
@@ -118,7 +118,7 @@ end)
 **Representative console output**
 
 ```text
-Named `@name` binds are converted automatically. The `MySQL.Async` / `MySQL.Sync` global needs `server_script '@kora_sql/lib/MySQL.lua'` (or the placeholder stub).
+Named `@name` binds are converted automatically. The `MySQL.Async` / `MySQL.Sync` global needs `server_script '@kora_sql/lib/MySQL.lua'` (an `@mysql-async/lib/MySQL.lua` include is rewritten to it by kora_lib).
 ```
 
 ### `exports.ghmattimysql:execute(query, params, cb)`
@@ -176,15 +176,15 @@ MySQL.update('UPDATE players SET money = ? WHERE citizenid = ?', { 500, cid }, f
 The `.await` form raises the database error instead of returning it, so wrap it in `pcall` when you need to handle the failure. Argument types are checked and raise `First argument expected string, received ...`.
 ```
 
-## Resource names and stubs
+## Resource names
 
-`fxmanifest.lua` does `provide 'ghmattimysql'` only. It deliberately does not provide `oxmysql` or `mysql-async`. Instead:
+`fxmanifest.lua` does `provide 'ghmattimysql'` only. It deliberately does not provide `oxmysql` or `mysql-async`, and no placeholder resource owns those names. Instead, kora_lib's boot patcher rewrites other resources' manifests:
 
-- `oxmysql` (in KoraFiveM/compat) is a placeholder resource named `oxmysql` (declares `version '2.7.3'`, depends on kora_sql, ships `lib/MySQL.lua`). Deploy it as `resources/[compat]/oxmysql`, ensured after kora_sql, for resources with `dependency 'oxmysql'`, an `@oxmysql/lib/MySQL.lua` include, or a version check (stock ox_inventory requires it).
-- `mysql-async` (in KoraFiveM/compat) is the same for `mysql-async` (declares `version '3.3.2'`).
-- Their `lib/MySQL.lua` files load kora_sql's `lib/MySQL.lua` into the including resource's VM. The stubs register no exports.
+- `dependency 'oxmysql'` and `dependency 'mysql-async'` become `dependency 'kora_sql'`.
+- `@oxmysql/lib/MySQL.lua` and `@mysql-async/lib/MySQL.lua` become `@kora_sql/lib/MySQL.lua`. Other paths under those names are left alone and logged.
+- kora_lib's hosted `lib.checkDependency('oxmysql', ...)` passes while kora_sql is started (`ox:dependencyAlias 0` turns that off).
 
-Resources that only call `exports.oxmysql:*` or `exports['mysql-async']:*` work without any stub. Never run the real oxmysql or mysql-async alongside kora_sql.
+Older installs had `resources/[compat]/oxmysql` and `resources/[compat]/mysql-async` placeholders. They are no longer needed; remove them. Never run the real oxmysql or mysql-async alongside kora_sql.
 
 ## Registered export names
 
@@ -196,7 +196,7 @@ Callbacks may be the second or third argument, and `@name` and `:name` binds are
 
 ## The MySQL global in detail
 
-`@kora_sql/lib/MySQL.lua` (and the stubs' `@oxmysql/lib/MySQL.lua` or `@mysql-async/lib/MySQL.lua`) installs a `MySQL` global in the including resource. `MySQL.ready` is callable and has `.await`. Any other `MySQL.name(...)` call is forwarded to the export of that name on kora_sql. Include it server-side only.
+`@kora_sql/lib/MySQL.lua` (which kora_lib substitutes for `@oxmysql/lib/MySQL.lua` and `@mysql-async/lib/MySQL.lua`) installs a `MySQL` global in the including resource. `MySQL.ready` is callable and has `.await`. Any other `MySQL.name(...)` call is forwarded to the export of that name on kora_sql. Include it server-side only.
 
 ## Native bridges in detail
 

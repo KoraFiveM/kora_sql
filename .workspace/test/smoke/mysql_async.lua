@@ -14,7 +14,7 @@ h.test('kora_sql manifest no longer provides mysql-async', function()
     h.assertTrue(m:match("'server/compat/mysql%-async.lua'"), 'export shim still loaded')
 end)
 
-h.test('kora_sql manifest does not provide oxmysql (placeholder in KoraFiveM/compat owns the name)', function()
+h.test('kora_sql manifest does not provide oxmysql (kora_lib rewrites consumers instead)', function()
     local m = readFile('fxmanifest.lua')
     h.assertTrue(not m:match("\nprovide%s+['\"]oxmysql['\"]"), 'must not provide oxmysql')
 end)

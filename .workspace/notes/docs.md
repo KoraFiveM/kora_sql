@@ -294,15 +294,14 @@ original calling resource, not to kora_sql.
 
 ## mysql-async compat
 
-kora_sql does not `provide 'mysql-async'`. For `dependency 'mysql-async'` or
-`@mysql-async/lib/MySQL.lua` includes, use the `mysql-async` placeholder from KoraFiveM/compat
-(`resources/[compat]/mysql-async`) and `ensure` it after kora_sql (never alongside
-the real mysql-async). `exports['mysql-async']:mysql_fetch_all / mysql_fetch_scalar /
-mysql_execute / mysql_insert / mysql_transaction / mysql_store / is_ready` are served by kora_sql
-without the stub.
+kora_sql does not `provide 'mysql-async'`, and there is no placeholder resource.
+kora_lib's boot patcher rewrites `dependency 'mysql-async'` to kora_sql and
+`@mysql-async/lib/MySQL.lua` to `@kora_sql/lib/MySQL.lua` (same for oxmysql).
+`exports['mysql-async']:mysql_fetch_all / mysql_fetch_scalar /
+mysql_execute / mysql_insert / mysql_transaction / mysql_store / is_ready` are served by kora_sql.
 
-`shared_script '@oxmysql/lib/MySQL.lua'` works unchanged through kora_sql's
-provided identity; `@kora_sql/lib/MySQL.lua` is the direct equivalent. Both install
+`server_script '@oxmysql/lib/MySQL.lua'` is rewritten by kora_lib to
+`@kora_sql/lib/MySQL.lua`, its direct equivalent. It installs
 the full current `MySQL` global: callable top-level methods with
 `.await`, lazy `MySQL.Async.*`/`MySQL.Sync.*` aliases, stored-query handles,
 `MySQL.ready`/`.ready.await`, and `MySQL.startTransaction`.
