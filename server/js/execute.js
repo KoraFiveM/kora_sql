@@ -137,9 +137,15 @@ function textParams(params) {
     return params;
 }
 
+// SHOW / DESCRIBE cannot take placeholders as a prepared statement (e.g.
+// `SHOW COLUMNS FROM t LIKE ?` fails to prepare), so they always use the text
+// protocol, where mysql2 interpolates the values client-side.
+const TEXT_PROTOCOL_STATEMENT = /^\s*(show|describe|desc)\b/i;
+const isTextProtocolStatement = (sql) => TEXT_PROTOCOL_STATEMENT.test(sql);
+
 async function runOnConnection(conn, sql, params, statements) {
     params = padParams(sql, params);
-    if (!hasNoBinds(params) && !needsTextProtocol(params) && (!statements || statements.isPreparable(sql))) {
+    if (!hasNoBinds(params) && !needsTextProtocol(params) && !isTextProtocolStatement(sql) && (!statements || statements.isPreparable(sql))) {
         try {
             const result = await conn.execute(sql, params);
             if (statements) statements.recordHit(sql);
@@ -219,7 +225,7 @@ class Executor {
                 result = [await legacy, undefined];
             } else if (hasNoBinds(params)) {
                 result = await this._query(pool, sql, params, typeCastExecute);
-            } else if (this.statements.isPreparable(sql)) {
+            } else if (!isTextProtocolStatement(sql) && this.statements.isPreparable(sql)) {
                 try {
                     result = await this._execute(pool, sql, params);
                     this.statements.recordHit(sql);

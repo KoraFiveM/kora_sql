@@ -21339,9 +21339,11 @@ var require_execute3 = __commonJS({
       return params;
     }
     __name(textParams, "textParams");
+    var TEXT_PROTOCOL_STATEMENT = /^\s*(show|describe|desc)\b/i;
+    var isTextProtocolStatement = /* @__PURE__ */ __name((sql) => TEXT_PROTOCOL_STATEMENT.test(sql), "isTextProtocolStatement");
     async function runOnConnection(conn, sql, params, statements) {
       params = padParams(sql, params);
-      if (!hasNoBinds(params) && !needsTextProtocol(params) && (!statements || statements.isPreparable(sql))) {
+      if (!hasNoBinds(params) && !needsTextProtocol(params) && !isTextProtocolStatement(sql) && (!statements || statements.isPreparable(sql))) {
         try {
           const result = await conn.execute(sql, params);
           if (statements) statements.recordHit(sql);
@@ -21411,7 +21413,7 @@ var require_execute3 = __commonJS({
             result = [await legacy, void 0];
           } else if (hasNoBinds(params)) {
             result = await this._query(pool, sql, params, typeCastExecute);
-          } else if (this.statements.isPreparable(sql)) {
+          } else if (!isTextProtocolStatement(sql) && this.statements.isPreparable(sql)) {
             try {
               result = await this._execute(pool, sql, params);
               this.statements.recordHit(sql);
