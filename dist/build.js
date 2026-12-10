@@ -21411,7 +21411,7 @@ var require_execute3 = __commonJS({
             result = [await legacy, void 0];
           } else if (hasNoBinds(params)) {
             result = await this._query(pool, sql, params, typeCastExecute);
-          } else if (this.statements.isPreparable(sql)) {
+          } else if (!needsTextProtocol(params) && this.statements.isPreparable(sql)) {
             try {
               result = await this._execute(pool, sql, params);
               this.statements.recordHit(sql);

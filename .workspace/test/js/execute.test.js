@@ -150,3 +150,12 @@ test('L1/H1: needsTextProtocol and textParams helpers', () => {
     assert.equal(needsTextProtocol([Buffer.from('x'), new Date()]), false);
     assert.deepEqual(textParams({ meta: { a: 1 }, id: 2 }), { meta: '{"a":1}', id: 2 });
 });
+
+test('L1: query() sends array and plain-object binds through the text protocol, like oxmysql', async () => {
+    const { executor, protocols, calls } = harness([[{ id: 1 }, { id: 2 }], { affectedRows: 1 }]);
+    await executor.query('SELECT id FROM players WHERE id IN (?)', [[1, 2]]);
+    await executor.query('UPDATE players SET meta = ? WHERE id = ?', [{ a: 1 }, 3]);
+    assert.deepEqual(protocols, ['query', 'query']);
+    assert.deepEqual(calls[0][1], [[1, 2]]);
+    assert.deepEqual(calls[1][1], ['{"a":1}', 3]);
+});
