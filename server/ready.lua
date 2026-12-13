@@ -13,10 +13,14 @@ function Ready.isReady()
 end
 
 function Ready.await(timeoutMs)
-    if isReady then return true end
+    if isReady then
+        return true
+    end
     local deadline = GetGameTimer() + (timeoutMs or 60000)
     while not isReady do
-        if GetGameTimer() > deadline then return false end
+        if GetGameTimer() > deadline then
+            return false
+        end
         Wait(50)
     end
     return true
