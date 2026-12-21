@@ -225,7 +225,7 @@ class Executor {
                 result = [await legacy, undefined];
             } else if (hasNoBinds(params)) {
                 result = await this._query(pool, sql, params, typeCastExecute);
-            } else if (!isTextProtocolStatement(sql) && this.statements.isPreparable(sql)) {
+            } else if (!needsTextProtocol(params) && !isTextProtocolStatement(sql) && this.statements.isPreparable(sql)) {
                 try {
                     result = await this._execute(pool, sql, params);
                     this.statements.recordHit(sql);
