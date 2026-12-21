@@ -9,9 +9,15 @@ for i = 1, GetNumResourceMetadata(resourceName, 'mysql_option') do
 end
 
 local function isCallable(value)
-    if type(value) == 'function' then return true end
-    if type(value) ~= 'table' then return false end
-    if rawget(value, '__cfx_functionReference') then return true end
+    if type(value) == 'function' then
+        return true
+    end
+    if type(value) ~= 'table' then
+        return false
+    end
+    if rawget(value, '__cfx_functionReference') then
+        return true
+    end
     local mt = getmetatable(value)
     return mt ~= nil and mt.__call ~= nil
 end
@@ -36,7 +42,9 @@ local function safeArgs(query, parameters, cb, transaction)
         if parameterType ~= 'table' and not isCallable(parameters) then
             error(("Second argument expected table or function, received '%s'"):format(parameterType))
         end
-        if isCallable(parameters) then cb, parameters = parameters, nil end
+        if isCallable(parameters) then
+            cb, parameters = parameters, nil
+        end
     end
 
     if cb ~= nil and not isCallable(cb) then
@@ -46,21 +54,34 @@ local function safeArgs(query, parameters, cb, transaction)
 end
 
 local oxName = {
-    query = 'oxQuery', single = 'oxSingle', scalar = 'oxScalar', insert = 'oxInsert',
-    update = 'oxUpdate', prepare = 'oxPrepare', rawExecute = 'oxRawExecute',
+    query = 'oxQuery',
+    single = 'oxSingle',
+    scalar = 'oxScalar',
+    insert = 'oxInsert',
+    update = 'oxUpdate',
+    prepare = 'oxPrepare',
+    rawExecute = 'oxRawExecute',
 }
 
 local function call(method, query, parameters, cb)
     exports.kora_sql[oxName[method] or method](exports.kora_sql, query, parameters or {}, function(result, err)
-        if not cb then return end
-        if options.return_callback_errors then cb(result, err) else cb(result) end
+        if not cb then
+            return
+        end
+        if options.return_callback_errors then
+            cb(result, err)
+        else
+            cb(result)
+        end
     end, resourceName)
 end
 
 local function await(method, query, parameters)
     local p = promise.new()
     exports.kora_sql[oxName[method] or method](exports.kora_sql, query, parameters or {}, function(result, err)
-        if err then return p:reject(err) end
+        if err then
+            return p:reject(err)
+        end
         p:resolve(result)
     end, resourceName)
     return Await(p)
@@ -80,7 +101,11 @@ local methodMt = {
         if self.method == 'transaction' then
             exports.kora_sql:transaction(query, parameters or {}, function(result, err)
                 if cb then
-                    if options.return_callback_errors then cb(result, err) else cb(result) end
+                    if options.return_callback_errors then
+                        cb(result, err)
+                    else
+                        cb(result)
+                    end
                 end
             end, resourceName)
             return
@@ -90,7 +115,14 @@ local methodMt = {
 }
 
 for _, method in ipairs({
-    'scalar', 'single', 'query', 'insert', 'update', 'prepare', 'transaction', 'rawExecute',
+    'scalar',
+    'single',
+    'query',
+    'insert',
+    'update',
+    'prepare',
+    'transaction',
+    'rawExecute',
 }) do
     MySQL[method] = setmetatable({
         method = method,
@@ -128,7 +160,9 @@ local function addStore(query, cb)
     assert(type(query) == 'string', 'The SQL Query must be a string')
     local handle = #queryStore + 1
     queryStore[handle] = query
-    if cb then cb(handle) end
+    if cb then
+        cb(handle)
+    end
     return handle
 end
 
@@ -137,13 +171,17 @@ MySQL.Async = setmetatable({ store = addStore }, aliasMt)
 
 local function onReady(cb)
     exports.kora_sql:awaitConnection()
-    if cb then cb() end
+    if cb then
+        cb()
+    end
     return true
 end
 
 MySQL.ready = setmetatable({ await = onReady }, {
     __call = function(_, cb)
-        Citizen.CreateThreadNow(function() onReady(cb) end)
+        Citizen.CreateThreadNow(function()
+            onReady(cb)
+        end)
     end,
 })
 
